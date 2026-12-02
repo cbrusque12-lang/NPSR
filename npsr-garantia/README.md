@@ -1,6 +1,6 @@
 # NPSR — solicitações de garantia
 
-Aplicação de demonstração criada com Angular CLI, Angular Material e uma API local em Node.js. Permite cadastrar e consultar tickets de produto e calcular o resultado NPSR com base na planilha `NPSR.xlsx` que acompanha o projeto. NPSR significa NEW PRODUCT SATISFACTION RETURN, que é programa que visa atender a satisfação do cliente e quais produto e critérios serão submetidos a analise. Basicamente existe 3 níveis de analise, NPSR Pre-Authorized, NPSR In Review e NPSR Rejected.
+Aplicação de demonstração criada com Angular CLI, Angular Material e uma API local em Node.js. Permite cadastrar e consultar tickets de produto e calcular o resultado NPSR com base na planilha `NPSR.xlsx` que acompanha o projeto. NPSR significa NEW PRODUCT SATISFACTION RETURN, que é um programa que visa atender a satisfação do cliente e quais produto e critérios serão submetidos a analise. Basicamente existe 3 níveis de analise, NPSR Pre-Authorized, NPSR In Review e NPSR Rejected.
 
 
 Nos dados do cliente, o nome da empresa é opcional; tickets antigos sem esse campo continuam disponíveis.
