@@ -1,0 +1,59 @@
+<div class="page">
+  <a class="back-link" routerLink="/tickets">← Voltar para solicitações</a>
+  <div class="page-heading"><div><p class="eyebrow">CENTRAL DE GARANTIA <span>/</span> NOVA SOLICITAÇÃO</p><h1>Nova solicitação</h1><p class="subtitle">Registre os detalhes do produto e avalie a elegibilidade NPSR.</p></div></div>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-layout">
+    <div class="form-main">
+      <section class="panel form-section">
+        <div class="section-title"><span class="section-number">01</span><div><h2>Dados do produto</h2><p>Identificação do produto para análise da garantia.</p></div></div>
+        <div class="fields three">
+          <mat-form-field appearance="outline"><mat-label>Código de catálogo</mat-label><input matInput formControlName="catalogCode" required><mat-error>Informe o código de catálogo.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Número de série</mat-label><input matInput formControlName="serialNumber" required><mat-error>Informe o número de série.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Data de fabricação</mat-label><input matInput type="date" formControlName="manufacturingDate" required><mat-error>Informe uma data válida, não futura.</mat-error></mat-form-field>
+        </div>
+      </section>
+      <section class="panel form-section">
+        <div class="section-title"><span class="section-number">02</span><div><h2>Dados do cliente</h2><p>Informações de contato do solicitante.</p></div></div>
+        <div class="fields three">
+          <mat-form-field appearance="outline"><mat-label>Nome completo</mat-label><input matInput formControlName="customerName" required><mat-error>Informe o nome do cliente.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Nome da empresa (opcional)</mat-label><input matInput formControlName="companyName" maxlength="120"><mat-error>Informe até 120 caracteres.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Telefone</mat-label><input matInput type="tel" formControlName="phone" required><mat-error>Informe um telefone válido.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>E-mail</mat-label><input matInput type="email" formControlName="email" required><mat-error>Informe um e-mail válido.</mat-error></mat-form-field>
+        </div>
+      </section>
+      <section class="panel form-section">
+        <div class="section-title"><span class="section-number">03</span><div><h2>Detalhes da falha</h2><p>Descreva o problema e as verificações realizadas.</p></div></div>
+        <div class="fields">
+          <mat-form-field appearance="outline"><mat-label>Descrição do problema / falha</mat-label><textarea matInput rows="3" formControlName="problem" required></textarea><mat-error>Descreva o problema (até 5000 caracteres).</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Testes realizados</mat-label><textarea matInput rows="3" formControlName="tests" required></textarea><mat-error>Informe os testes (até 5000 caracteres).</mat-error></mat-form-field>
+        </div>
+        <div class="fields two">
+          <mat-form-field appearance="outline"><mat-label>Tempo de funcionamento (horas)</mat-label><input matInput type="number" min="0" max="1000000" formControlName="runtimeHours"><mat-hint>Deixe em branco se desconhecido.</mat-hint><mat-error>Informe um tempo válido.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Data de envio pelo fabricante</mat-label><input matInput type="date" formControlName="shipmentDate"><mat-hint>Necessária para pré-autorização.</mat-hint><mat-error>Informe uma data válida, não futura.</mat-error></mat-form-field>
+        </div>
+      </section>
+      <section class="panel form-section">
+        <div class="section-title"><span class="section-number">04</span><div><h2>Condições de avaliação</h2><p>Selecione os fatos confirmados pelo avaliador.</p></div></div>
+        <div class="fields two">
+          <mat-form-field appearance="outline"><mat-label>Produto é novo?</mat-label><mat-select formControlName="isNew"><mat-option *ngFor="let answer of answers" [value]="answer.value">{{ answer.label }}</mat-option></mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Foi aplicada energia?</mat-label><mat-select formControlName="powerApplied"><mat-option *ngFor="let answer of answers" [value]="answer.value">{{ answer.label }}</mat-option></mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>É possível aplicar energia agora?</mat-label><mat-select formControlName="canApplyPower"><mat-option *ngFor="let answer of answers" [value]="answer.value">{{ answer.label }}</mat-option></mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Cliente tem acesso ao produto?</mat-label><mat-select formControlName="hasAccess"><mat-option *ngFor="let answer of answers" [value]="answer.value">{{ answer.label }}</mat-option></mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Produto está em serviço?</mat-label><mat-select formControlName="inService"><mat-option *ngFor="let answer of answers" [value]="answer.value">{{ answer.label }}</mat-option></mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Falha de funcionamento confirmada?</mat-label><mat-select formControlName="nonFunctional"><mat-option *ngFor="let answer of answers" [value]="answer.value">{{ answer.label }}</mat-option></mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Cenário identificado</mat-label><mat-select formControlName="scenario"><mat-option *ngFor="let scenario of scenarios" [value]="scenario.value">{{ scenario.label }}</mat-option></mat-select></mat-form-field>
+        </div>
+        <p class="hint">A condição “falha após mais de 24 horas” refere-se ao tempo desde a instalação, não ao tempo de funcionamento. Para PSA/PN, selecione a opção apenas quando houver orientação de devolução pela garantia.</p>
+      </section>
+      <p *ngIf="error" class="notice error" role="alert">{{ error }}</p>
+      <div class="form-actions"><a mat-stroked-button routerLink="/tickets">Cancelar</a><button mat-flat-button class="primary-button" type="submit" [disabled]="saving">{{ saving ? 'Salvando...' : 'Criar solicitação →' }}</button></div>
+    </div>
+    <aside class="panel evaluation-card">
+      <p class="eyebrow">RESULTADO PRELIMINAR</p><h2>Avaliação NPSR</h2><p>O resultado é atualizado conforme as informações preenchidas.</p>
+      <app-status-badge [status]="evaluation.status" />
+      <p class="evaluation-explanation">{{ evaluation.explanation }}</p>
+      <div class="evaluation-field"><small>REASON CODE</small><strong>{{ evaluation.reasonCode }}</strong></div>
+      <div class="evaluation-field"><small>TECHSUPPORT TICKET NOTES</small><span>{{ evaluation.notes }}</span></div>
+      <div class="evaluation-info">ⓘ O resultado é recalculado ao salvar. Informações insuficientes ou cenários não previstos são encaminhados para avaliação manual.</div>
+    </aside>
+  </form>
+</div>

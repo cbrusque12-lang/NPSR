@@ -1,0 +1,78 @@
+import { Component, inject } from '@angular/core';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { Answer, evaluateNpsr, Scenario, scenarios } from '../core/npsr';
+import { TicketService } from '../core/ticket.service';
+
+function nonBlank(control: AbstractControl): ValidationErrors | null {
+  return typeof control.value === 'string' && control.value.trim().length ? null : { required: true };
+}
+
+function validDate(control: AbstractControl): ValidationErrors | null {
+  const value = control.value;
+  if (!value) return null;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return { date: true };
+  const date = new Date(value + 'T00:00:00Z');
+  const now = new Date();
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value || date.getTime() > today
+    ? { date: true } : null;
+}
+
+@Component({
+  selector: 'app-ticket-form',
+  standalone: false,
+  templateUrl: './tickets-form.html',
+})
+export class TicketFormComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly service = inject(TicketService);
+  private readonly router = inject(Router);
+  readonly scenarios = scenarios;
+  readonly answers: { value: Answer; label: string }[] = [
+    { value: 'yes', label: 'Sim' }, { value: 'no', label: 'Não' }, { value: 'unknown', label: 'Não informado' },
+  ];
+  readonly form = this.fb.group({
+    catalogCode: this.fb.nonNullable.control('', [nonBlank, Validators.maxLength(120)]),
+    serialNumber: this.fb.nonNullable.control('', [nonBlank, Validators.maxLength(120)]),
+    manufacturingDate: this.fb.nonNullable.control('', [Validators.required, validDate]),
+    customerName: this.fb.nonNullable.control('', [nonBlank, Validators.maxLength(120)]),
+    companyName: this.fb.nonNullable.control('', [Validators.maxLength(120)]),
+    phone: this.fb.nonNullable.control('', [nonBlank, Validators.pattern(/^[+0-9()\s.-]{8,30}$/)]),
+    email: this.fb.nonNullable.control('', [Validators.required, Validators.email, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/), Validators.maxLength(254)]),
+    problem: this.fb.nonNullable.control('', [nonBlank, Validators.maxLength(5000)]),
+    tests: this.fb.nonNullable.control('', [nonBlank, Validators.maxLength(5000)]),
+    runtimeHours: this.fb.control<number | null>(null, [Validators.min(0), Validators.max(1000000)]),
+    shipmentDate: this.fb.nonNullable.control('', [validDate]),
+    isNew: this.fb.nonNullable.control<Answer>('unknown'),
+    powerApplied: this.fb.nonNullable.control<Answer>('unknown'),
+    canApplyPower: this.fb.nonNullable.control<Answer>('unknown'),
+    hasAccess: this.fb.nonNullable.control<Answer>('unknown'),
+    inService: this.fb.nonNullable.control<Answer>('unknown'),
+    nonFunctional: this.fb.nonNullable.control<Answer>('unknown'),
+    scenario: this.fb.nonNullable.control<Scenario>('unknown'),
+  });
+  saving = false;
+  saved = false;
+  error = '';
+
+  get evaluation() { return evaluateNpsr(this.form.getRawValue()); }
+
+  canDeactivate(): boolean {
+    return this.saved || !this.form.dirty || confirm('Descartar as informações preenchidas nesta solicitação?');
+  }
+
+  submit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.error = 'Revise os campos obrigatórios e os dados informados.';
+      return;
+    }
+    this.error = '';
+    this.saving = true;
+    this.service.create(this.form.getRawValue()).subscribe({
+      next: ticket => { this.saved = true; this.saving = false; void this.router.navigate(['/tickets', ticket.id]); },
+      error: () => { this.saving = false; this.error = 'Não foi possível salvar. Verifique os dados e a conexão com a API.'; },
+    });
+  }
+}

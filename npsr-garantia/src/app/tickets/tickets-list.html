@@ -1,0 +1,25 @@
+<div class="page">
+  <div class="page-heading">
+    <div><p class="eyebrow">CENTRAL DE GARANTIA <span>/</span> SOLICITAÇÕES</p><h1>Solicitações de garantia</h1><p class="subtitle">Acompanhe e avalie solicitações de retorno de novos produtos.</p></div>
+    <a mat-flat-button class="primary-button" routerLink="/tickets/novo"><span class="plus">+</span> Nova solicitação</a>
+  </div>
+  <ng-container *ngIf="tickets$ | async as tickets">
+    <div class="summary-grid">
+      <div class="summary"><span>Total de solicitações</span><strong>{{ tickets.length }}</strong><small>Todos os registros</small></div>
+      <div class="summary"><span>Pré-autorizadas</span><strong>{{ (tickets | filterStatus:'NPSR Pre-Authorized') }}</strong><small>Elegíveis para NPSR</small></div>
+      <div class="summary"><span>Em análise</span><strong>{{ (tickets | filterStatus:'NPSR In Review') }}</strong><small>Verificação necessária</small></div>
+      <div class="summary"><span>Avaliação manual</span><strong>{{ (tickets | filterStatus:'Avaliação manual') }}</strong><small>Encaminhadas ao Customer Care</small></div>
+    </div>
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Solicitações recentes</h2><p>Histórico de tickets registrados</p></div><span class="count">{{ tickets.length }} registros</span></div>
+      <p *ngIf="loading" class="empty">Carregando solicitações...</p>
+      <p *ngIf="error" class="notice error" role="alert">{{ error }}</p>
+      <div *ngIf="!loading && !error && !tickets.length" class="empty"><div class="empty-icon">▤</div><h3>Nenhuma solicitação ainda</h3><p>Crie um ticket para iniciar uma avaliação de garantia.</p><a mat-stroked-button routerLink="/tickets/novo">Criar primeira solicitação</a></div>
+      <div class="table-wrap" *ngIf="!loading && !error && tickets.length">
+        <table><thead><tr><th>TICKET</th><th>CLIENTE</th><th>PRODUTO</th><th>DATA</th><th>AVALIAÇÃO</th><th></th></tr></thead>
+          <tbody><tr *ngFor="let ticket of tickets"><td><a class="ticket-link" [routerLink]="['/tickets', ticket.id]">#{{ ticket.id.slice(0, 8).toUpperCase() }}</a></td><td>{{ ticket.customerName }}<small>{{ ticket.email }}</small></td><td>{{ ticket.catalogCode }}<small>S/N {{ ticket.serialNumber }}</small></td><td>{{ ticket.createdAt | date:'dd/MM/yyyy' }}</td><td><app-status-badge [status]="ticket.evaluation.status" /></td><td><a class="text-link" [routerLink]="['/tickets', ticket.id]">Ver detalhes →</a></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </ng-container>
+</div>
