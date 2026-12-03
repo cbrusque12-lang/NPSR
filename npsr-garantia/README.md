@@ -1,6 +1,14 @@
 # NPSR — solicitações de garantia
 
-Aplicação de demonstração criada com Angular CLI, Angular Material e uma API local em Node.js. Permite cadastrar e consultar tickets de produto e calcular o resultado NPSR com base na planilha `NPSR.xlsx` que acompanha o projeto. NPSR significa NEW PRODUCT SATISFACTION RETURN, que é um programa que visa atender a satisfação do cliente e quais produto e critérios serão submetidos a analise. Basicamente existe 3 níveis de analise, NPSR Pre-Authorized, NPSR In Review e NPSR Rejected.
+Aplicação de demonstração criada com Angular CLI, Angular Material e uma API local em Node.js. Permite cadastrar e consultar tickets de produto e calcular o resultado NPSR com base na planilha `NPSR.xlsx` que acompanha o projeto. NPSR significa NEW PRODUCT SATISFACTION RETURN, que é um programa que visa atender a satisfação do cliente e quais produto e critérios serão submetidos a analise. Basicamente existe 3 níveis de analise, NPSR Pre-Authorized, NPSR In Review e NPSR Rejected. Esses critérios do NPSR, não desqualifica um produto do ponto de vista técnico para a troca ou não do produto em garantia, apenas qualifica o nível de atenção com que o produto passa a ser tratado dentro do programa NPSR.
+
+NPSR Pre-Authorized é um produto que apresentou problema em menos de 24 horas de uso e não tem nenhuma condição de NPSR Rejected. 
+
+NPSR Rejected é um produto que possa ter sido desqualificado por algumas condições como mal uso, produto que deve ser trocado por algum alerta de PSA ou PN, problemas conhecidos do produto. Produtos de baixo custo qualificados como Available Services Code 600, onde já não se justifica uma analise do produto e pode ser considerado uma troca como produto consumível.
+
+NPSR In Review, normalmente são produto em que não se pode qualificar com Pre-Authorized ou Rejected, normalmente o problema descrito e os testes realizados, não permite uma qualificação precisa e muitas vezes esses produto devem ser encaminhados ao centro de reparos para avaliação.
+
+As qualificações do NPSR serão encaminhadas para o atendimento ao cliente, qual fará a avaliação do ponto de vista comercial para determinar a troca ou não em garantia.
 
 
 Nos dados do cliente, o nome da empresa é opcional; tickets antigos sem esse campo continuam disponíveis.
