@@ -13,6 +13,70 @@ As qualificações do NPSR serão encaminhadas para o atendimento ao cliente, qu
 
 Nos dados do cliente, o nome da empresa é opcional; tickets antigos sem esse campo continuam disponíveis.
 
+## Estrutura do projeto
+
+O projeto é dividido em um **frontend Angular**, responsável pelas telas, e uma **API local Node.js**, responsável pela validação e persistência dos tickets. O frontend utiliza NgModules, Angular Material e formulários reativos.
+
+```text
+npsr-garantia\
+├── src\
+│   ├── main.ts                    Inicialização da aplicação Angular
+│   ├── index.html                 Página que hospeda a aplicação
+│   ├── styles.scss                Estilos globais
+│   └── app\
+│       ├── app-module.ts          Módulo principal
+│       ├── app-routing-module.ts  Rotas principais
+│       ├── app.ts                 Componente principal
+│       ├── app.html               Cabeçalho, navegação e rodapé
+│       ├── app.scss               Estilos do componente principal
+│       ├── core\                  Tipos, regras NPSR e acesso à API
+│       └── tickets\               Módulo e telas de solicitações
+├── server\
+│   ├── server.mjs                 API HTTP local
+│   ├── server.test.mjs            Testes da API
+│   └── data\tickets.json          Dados gerados no primeiro cadastro
+├── public\                        Arquivos estáticos
+├── angular.json                   Configuração de build e testes Angular
+├── package.json                   Dependências e comandos npm
+├── proxy.conf.json                Encaminhamento de /api para o backend
+└── tsconfig*.json                  Configuração TypeScript
+```
+
+### Regras e acesso aos dados
+
+- **`src\app\core\npsr.ts`:** define os tipos `TicketInput`, `Ticket` e `Evaluation`, os cenários disponíveis e a função `evaluateNpsr`. Essa função é compartilhada entre frontend e backend, evitando regras de classificação duplicadas.
+- **`src\app\core\ticket.service.ts`:** usa `HttpClient` para listar, consultar e cadastrar tickets. Mantém a lista em um `BehaviorSubject` do RxJS e a disponibiliza aos componentes pelo observable `tickets$`.
+- **`server\server.mjs`:** implementa a API com recursos nativos do Node.js. Valida os dados recebidos, gera o identificador do ticket, recalcula a avaliação e salva os registros em JSON. Não utiliza banco de dados.
+
+### Telas e navegação
+
+O `AppModule` inicializa a aplicação. O componente principal exibe a estrutura visual e um `router-outlet`, onde as telas são carregadas. O `TicketsModule` é carregado sob demanda por **lazy loading** e reúne:
+
+| Arquivo em `src\app\tickets\` | Responsabilidade |
+| --- | --- |
+| `tickets-list.ts` e `tickets-list.html` | Listagem das solicitações. |
+| `tickets-form.ts` e `tickets-form.html` | Cadastro com formulário reativo, validações e avaliação preliminar NPSR. |
+| `tickets-detail.ts` e `tickets-detail.html` | Consulta dos dados e da avaliação de um ticket. |
+| `status-badge.ts` | Componente reutilizável para exibir visualmente o status. |
+| `filter-status.ts` | Pipe que conta os tickets de uma classificação. |
+| `tickets-module.ts` | Declara os componentes e o pipe, importa os recursos utilizados e configura as rotas da funcionalidade. |
+
+As rotas são `/tickets` para a listagem, `/tickets/novo` para o cadastro e `/tickets/:id` para os detalhes. A rota inicial e os caminhos desconhecidos redirecionam para `/tickets`. O cadastro possui uma guarda `canDeactivate` que pede confirmação antes de descartar alterações não salvas; ela não controla o acesso à aplicação.
+
+Os arquivos `.ts` concentram a lógica, os `.html` definem a apresentação e os `.scss` definem os estilos.
+
+### Fluxo de cadastro e testes
+
+```text
+Formulário → TicketService → API → Validação e avaliação NPSR → Arquivo JSON
+```
+
+O formulário mostra uma avaliação preliminar durante o preenchimento. Ao cadastrar, envia os dados para `POST /api/tickets`; a API recalcula e armazena o resultado, e a aplicação navega para os detalhes do ticket. A consulta utiliza `GET /api/tickets` e `GET /api/tickets/:id`.
+
+Os testes Angular ficam nos arquivos `.spec.ts`, incluindo testes das regras NPSR e do formulário. Os testes do backend ficam em `server\server.test.mjs`. Os comandos para execução, compilação e testes estão na seção seguinte.
+
+As pastas `node_modules\`, `.angular\` e `dist\` contêm, respectivamente, dependências instaladas, cache do Angular e arquivos gerados pela compilação; não são o código-fonte da aplicação.
+
 ## Executar
 
 Requer Node.js 24 e npm. Em um terminal, dentro desta pasta:
