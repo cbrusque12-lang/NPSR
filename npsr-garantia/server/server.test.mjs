@@ -45,4 +45,9 @@ test('cria, persiste e consulta ticket com avaliação calculada pela API', asyn
   assert.equal(maxResponse.status, 201);
   assert.equal((await maxResponse.json()).runtimeHours, 13149);
   assert.equal((await fetch(`${base}/api/tickets`, { method: 'POST', body: JSON.stringify({ ...input, runtimeHours: 13149.01 }) })).status, 400);
+  assert.equal((await fetch(`${base}/api/tickets`, { method: 'POST', body: JSON.stringify({ ...input, runtimeHours: null }) })).status, 400);
+  assert.equal((await fetch(`${base}/api/tickets`, { method: 'POST', body: JSON.stringify({ ...input, runtimeHours: undefined }) })).status, 400);
+  const zeroResponse = await fetch(`${base}/api/tickets`, { method: 'POST', body: JSON.stringify({ ...input, runtimeHours: 0 }) });
+  assert.equal(zeroResponse.status, 201);
+  assert.equal((await zeroResponse.json()).runtimeHours, 0);
 });

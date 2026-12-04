@@ -25,12 +25,17 @@ describe('formulário de ticket', () => {
       problem: 'Falha no equipamento', tests: 'Teste de energia',
     });
     component.submit();
+    expect(component.form.controls.runtimeHours.hasError('required')).toBe(true);
+    http.expectNone('/api/tickets');
+    component.form.controls.runtimeHours.setValue(0);
+    component.submit();
     const req = http.expectOne('/api/tickets');
     expect(req.request.method).toBe('POST');
     expect(req.request.body.serialNumber).toBe('SERIE-1');
     expect(req.request.body.companyName).toBe('Empresa Exemplo');
     expect(req.request.body.manufacturingDate).toBe('2025-01-01');
     expect(req.request.body.shipmentDate).toBe('2025-01-02');
+    expect(req.request.body.runtimeHours).toBe(0);
     req.flush({ id: '123' });
     http.verify();
   });
@@ -73,8 +78,6 @@ describe('formulário de ticket', () => {
     expect(runtimeHours.valid).toBe(true);
     runtimeHours.setValue(13149.01);
     expect(runtimeHours.hasError('max')).toBe(true);
-    runtimeHours.setValue(null);
-    expect(runtimeHours.valid).toBe(true);
   });
 
   it('converte a unidade escolhida para horas ao enviar e revalida o limite', () => {
@@ -97,11 +100,6 @@ describe('formulário de ticket', () => {
     expect(component.form.controls.runtimeHours.hasError('max')).toBe(true);
     component.runtimeUnit.setValue(24);
     expect(component.form.controls.runtimeHours.valid).toBe(true);
-    component.form.controls.runtimeHours.setValue(null);
-    component.submit();
-    const request = http.expectOne('/api/tickets');
-    expect(request.request.body.runtimeHours).toBeNull();
-    request.flush({ id: '123' });
     http.verify();
   });
 

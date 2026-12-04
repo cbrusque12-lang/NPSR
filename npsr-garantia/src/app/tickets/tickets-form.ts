@@ -51,7 +51,7 @@ export class TicketFormComponent {
     problem: this.fb.nonNullable.control('', [nonBlank, Validators.maxLength(5000)]),
     tests: this.fb.nonNullable.control('', [nonBlank, Validators.maxLength(5000)]),
     runtimeHours: this.fb.control<number | null>(null, [
-      Validators.min(0),
+      Validators.required, Validators.min(0),
       control => control.value !== null && control.value * this.runtimeUnit.value > 13149 ? { max: true } : null,
     ]),
     runtimeUnit: this.runtimeUnit,

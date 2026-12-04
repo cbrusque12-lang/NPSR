@@ -104,7 +104,7 @@ npm run test:api
 
 ## Avaliação
 
-O tempo de funcionamento pode ser informado em horas, dias, semanas ou meses. Para a avaliação e o armazenamento, os valores são convertidos em horas: um dia tem 24 horas, uma semana tem 7 dias e um mês tem 30 dias. O limite é de 13.149 horas.
+O tempo de funcionamento é obrigatório e pode ser informado em horas, dias, semanas ou meses. Para a avaliação e o armazenamento, os valores são convertidos em horas: um dia tem 24 horas, uma semana tem 7 dias e um mês tem 30 dias. O limite é de 13.149 horas.
 
 - **NPSR Pre-Authorized:** menos de 24 horas de funcionamento, produto novo, energia aplicada, cliente com acesso e envio pelo fabricante nos últimos 18 meses, inclusive a data limite.
 - **NPSR In Review:** cliente sem acesso, não consegue aplicar energia agora ou o produto não está em serviço, falha confirmada e ausência de cenário de rejeição identificado.
