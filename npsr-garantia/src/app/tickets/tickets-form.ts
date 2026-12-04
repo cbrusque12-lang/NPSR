@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Answer, evaluateNpsr, Scenario, scenarios } from '../core/npsr';
@@ -34,6 +35,7 @@ export class TicketFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(TicketService);
   private readonly router = inject(Router);
+  readonly runtimeUnit = this.fb.nonNullable.control<1 | 24 | 168 | 720>(1);
   readonly scenarios = scenarios;
   readonly answers: { value: Answer; label: string }[] = [
     { value: 'yes', label: 'Sim' }, { value: 'no', label: 'Não' }, { value: 'unknown', label: 'Não informado' },
@@ -48,7 +50,11 @@ export class TicketFormComponent {
     email: this.fb.nonNullable.control('', [Validators.required, Validators.email, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/), Validators.maxLength(254)]),
     problem: this.fb.nonNullable.control('', [nonBlank, Validators.maxLength(5000)]),
     tests: this.fb.nonNullable.control('', [nonBlank, Validators.maxLength(5000)]),
-    runtimeHours: this.fb.control<number | null>(null, [Validators.min(0), Validators.max(13149)]),
+    runtimeHours: this.fb.control<number | null>(null, [
+      Validators.min(0),
+      control => control.value !== null && control.value * this.runtimeUnit.value > 13149 ? { max: true } : null,
+    ]),
+    runtimeUnit: this.runtimeUnit,
     shipmentDate: this.fb.nonNullable.control('', [validDate]),
     isNew: this.fb.nonNullable.control<Answer>('unknown'),
     powerApplied: this.fb.nonNullable.control<Answer>('unknown'),
@@ -62,10 +68,17 @@ export class TicketFormComponent {
   saved = false;
   error = '';
 
+  constructor() {
+    this.runtimeUnit.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.form.controls.runtimeHours.updateValueAndValidity();
+    });
+  }
+
   private get ticketInput() {
-    const values = this.form.getRawValue();
+    const { runtimeUnit, ...values } = this.form.getRawValue();
     return {
       ...values,
+      runtimeHours: values.runtimeHours === null ? null : values.runtimeHours * runtimeUnit,
       manufacturingDate: isoDate(values.manufacturingDate),
       shipmentDate: isoDate(values.shipmentDate),
     };

@@ -76,4 +76,45 @@ describe('formulário de ticket', () => {
     runtimeHours.setValue(null);
     expect(runtimeHours.valid).toBe(true);
   });
+
+  it('converte a unidade escolhida para horas ao enviar e revalida o limite', () => {
+    const component = TestBed.createComponent(TicketFormComponent).componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    component.form.patchValue({
+      catalogCode: 'CAT-1', serialNumber: 'SERIE-1', manufacturingDate: '01/01/2025',
+      customerName: 'Cliente', phone: '11999999999', email: 'cliente@example.com',
+      problem: 'Falha', tests: 'Teste', runtimeHours: 2,
+    });
+    for (const [unit, expected] of [[1, 2], [24, 48], [168, 336], [720, 1440]] as const) {
+      component.runtimeUnit.setValue(unit);
+      component.submit();
+      const request = http.expectOne('/api/tickets');
+      expect(request.request.body.runtimeHours).toBe(expected);
+      expect(request.request.body.runtimeUnit).toBeUndefined();
+      request.flush({ id: '123' });
+    }
+    component.form.controls.runtimeHours.setValue(19);
+    expect(component.form.controls.runtimeHours.hasError('max')).toBe(true);
+    component.runtimeUnit.setValue(24);
+    expect(component.form.controls.runtimeHours.valid).toBe(true);
+    component.form.controls.runtimeHours.setValue(null);
+    component.submit();
+    const request = http.expectOne('/api/tickets');
+    expect(request.request.body.runtimeHours).toBeNull();
+    request.flush({ id: '123' });
+    http.verify();
+  });
+
+  it('considera o tempo convertido na avaliação preliminar', () => {
+    const component = TestBed.createComponent(TicketFormComponent).componentInstance;
+    const now = new Date();
+    const today = `${String(now.getUTCDate()).padStart(2, '0')}/${String(now.getUTCMonth() + 1).padStart(2, '0')}/${now.getUTCFullYear()}`;
+    component.form.patchValue({
+      shipmentDate: today, runtimeHours: 1, isNew: 'yes', powerApplied: 'yes',
+      hasAccess: 'yes', scenario: 'none',
+    });
+    expect(component.evaluation.status).toBe('NPSR Pre-Authorized');
+    component.runtimeUnit.setValue(24);
+    expect(component.evaluation.status).toBe('Avaliação manual');
+  });
 });
