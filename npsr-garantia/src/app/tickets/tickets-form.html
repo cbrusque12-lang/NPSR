@@ -8,7 +8,7 @@
         <div class="fields three">
           <mat-form-field appearance="outline"><mat-label>Código de catálogo</mat-label><input matInput formControlName="catalogCode" required><mat-error>Informe o código de catálogo.</mat-error></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>Número de série</mat-label><input matInput formControlName="serialNumber" required><mat-error>Informe o número de série.</mat-error></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Data de fabricação</mat-label><input matInput type="date" formControlName="manufacturingDate" required><mat-error>Informe uma data válida, não futura.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Data de fabricação</mat-label><input matInput placeholder="dd/mm/aaaa" maxlength="10" formControlName="manufacturingDate" required><mat-error>Informe uma data válida no formato dd/mm/aaaa, não futura.</mat-error></mat-form-field>
         </div>
       </section>
       <section class="panel form-section">
@@ -27,8 +27,8 @@
           <mat-form-field appearance="outline"><mat-label>Testes realizados</mat-label><textarea matInput rows="3" formControlName="tests" required></textarea><mat-error>Informe os testes (até 5000 caracteres).</mat-error></mat-form-field>
         </div>
         <div class="fields two">
-          <mat-form-field appearance="outline"><mat-label>Tempo de funcionamento (horas)</mat-label><input matInput type="number" min="0" max="1000000" formControlName="runtimeHours"><mat-hint>Deixe em branco se desconhecido.</mat-hint><mat-error>Informe um tempo válido.</mat-error></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Data de envio pelo fabricante</mat-label><input matInput type="date" formControlName="shipmentDate"><mat-hint>Necessária para pré-autorização.</mat-hint><mat-error>Informe uma data válida, não futura.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Tempo de funcionamento (horas)</mat-label><input matInput type="number" min="0" max="13149" formControlName="runtimeHours"><mat-hint>Deixe em branco se desconhecido.</mat-hint><mat-error>Informe um tempo entre 0 e 13.149 horas.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Data de envio pelo fabricante</mat-label><input matInput placeholder="dd/mm/aaaa" maxlength="10" formControlName="shipmentDate"><mat-hint>Necessária para pré-autorização.</mat-hint><mat-error>Informe uma data válida no formato dd/mm/aaaa, não futura.</mat-error></mat-form-field>
         </div>
       </section>
       <section class="panel form-section">

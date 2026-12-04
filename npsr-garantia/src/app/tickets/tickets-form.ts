@@ -8,14 +8,20 @@ function nonBlank(control: AbstractControl): ValidationErrors | null {
   return typeof control.value === 'string' && control.value.trim().length ? null : { required: true };
 }
 
+function isoDate(value: string): string {
+  return /^\d{2}\/\d{2}\/\d{4}$/.test(value) ? value.split('/').reverse().join('-') : '';
+}
+
 function validDate(control: AbstractControl): ValidationErrors | null {
   const value = control.value;
   if (!value) return null;
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return { date: true };
-  const date = new Date(value + 'T00:00:00Z');
+  if (typeof value !== 'string') return { date: true };
+  const iso = isoDate(value);
+  if (!iso) return { date: true };
+  const date = new Date(iso + 'T00:00:00Z');
   const now = new Date();
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value || date.getTime() > today
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== iso || date.getTime() > today
     ? { date: true } : null;
 }
 
@@ -42,7 +48,7 @@ export class TicketFormComponent {
     email: this.fb.nonNullable.control('', [Validators.required, Validators.email, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/), Validators.maxLength(254)]),
     problem: this.fb.nonNullable.control('', [nonBlank, Validators.maxLength(5000)]),
     tests: this.fb.nonNullable.control('', [nonBlank, Validators.maxLength(5000)]),
-    runtimeHours: this.fb.control<number | null>(null, [Validators.min(0), Validators.max(1000000)]),
+    runtimeHours: this.fb.control<number | null>(null, [Validators.min(0), Validators.max(13149)]),
     shipmentDate: this.fb.nonNullable.control('', [validDate]),
     isNew: this.fb.nonNullable.control<Answer>('unknown'),
     powerApplied: this.fb.nonNullable.control<Answer>('unknown'),
@@ -56,7 +62,16 @@ export class TicketFormComponent {
   saved = false;
   error = '';
 
-  get evaluation() { return evaluateNpsr(this.form.getRawValue()); }
+  private get ticketInput() {
+    const values = this.form.getRawValue();
+    return {
+      ...values,
+      manufacturingDate: isoDate(values.manufacturingDate),
+      shipmentDate: isoDate(values.shipmentDate),
+    };
+  }
+
+  get evaluation() { return evaluateNpsr(this.ticketInput); }
 
   canDeactivate(): boolean {
     return this.saved || !this.form.dirty || confirm('Descartar as informações preenchidas nesta solicitação?');
@@ -70,7 +85,7 @@ export class TicketFormComponent {
     }
     this.error = '';
     this.saving = true;
-    this.service.create(this.form.getRawValue()).subscribe({
+    this.service.create(this.ticketInput).subscribe({
       next: ticket => { this.saved = true; this.saving = false; void this.router.navigate(['/tickets', ticket.id]); },
       error: () => { this.saving = false; this.error = 'Não foi possível salvar. Verifique os dados e a conexão com a API.'; },
     });

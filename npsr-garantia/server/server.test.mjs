@@ -41,4 +41,8 @@ test('cria, persiste e consulta ticket com avaliação calculada pela API', asyn
   const legacyResponse = await fetch(`${base}/api/tickets`, { method: 'POST', body: JSON.stringify(legacyInput) });
   assert.equal(legacyResponse.status, 201);
   assert.equal((await legacyResponse.json()).companyName, '');
+  const maxResponse = await fetch(`${base}/api/tickets`, { method: 'POST', body: JSON.stringify({ ...input, runtimeHours: 13149 }) });
+  assert.equal(maxResponse.status, 201);
+  assert.equal((await maxResponse.json()).runtimeHours, 13149);
+  assert.equal((await fetch(`${base}/api/tickets`, { method: 'POST', body: JSON.stringify({ ...input, runtimeHours: 13149.01 }) })).status, 400);
 });

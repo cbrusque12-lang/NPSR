@@ -37,7 +37,7 @@ function validate(body) {
   const input = Object.fromEntries(fields.map(field => [field, body[field].trim()]));
   if (!/^[+0-9()\s.-]{8,30}$/.test(input.phone) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email)) return null;
   if (!validDate(body.manufacturingDate) || !validDate(body.shipmentDate, true)) return null;
-  if (body.runtimeHours !== null && (typeof body.runtimeHours !== 'number' || !Number.isFinite(body.runtimeHours) || body.runtimeHours < 0 || body.runtimeHours > 1000000)) return null;
+  if (body.runtimeHours !== null && (typeof body.runtimeHours !== 'number' || !Number.isFinite(body.runtimeHours) || body.runtimeHours < 0 || body.runtimeHours > 13149)) return null;
   const answerFields = ['isNew', 'powerApplied', 'canApplyPower', 'hasAccess', 'inService', 'nonFunctional'];
   if (answerFields.some(field => !['yes', 'no', 'unknown'].includes(body[field]))) return null;
   if (!scenarios.some(scenario => scenario.value === body.scenario)) return null;
