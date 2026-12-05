@@ -29,7 +29,7 @@
         <div class="fields three">
           <mat-form-field appearance="outline"><mat-label>Tempo de funcionamento</mat-label><input matInput type="number" min="0" step="any" formControlName="runtimeHours" required><mat-error>Informe um tempo entre 0 e 13.149 horas.</mat-error></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>Unidade de tempo</mat-label><mat-select formControlName="runtimeUnit"><mat-option [value]="1">Horas</mat-option><mat-option [value]="24">Dias</mat-option><mat-option [value]="168">Semanas</mat-option><mat-option [value]="720">Meses</mat-option></mat-select><mat-hint>1 mês equivale a 30 dias.</mat-hint></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Data de envio pelo fabricante</mat-label><input matInput placeholder="dd/mm/aaaa" maxlength="10" formControlName="shipmentDate"><mat-hint>Necessária para pré-autorização.</mat-hint><mat-error>Informe uma data válida no formato dd/mm/aaaa, não futura.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Data de compra do produto</mat-label><input matInput placeholder="dd/mm/aaaa" maxlength="10" formControlName="purchaseDate"><mat-error>Informe uma data válida no formato dd/mm/aaaa, não futura.</mat-error></mat-form-field>
         </div>
       </section>
       <section class="panel form-section">

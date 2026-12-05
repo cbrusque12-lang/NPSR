@@ -15,7 +15,7 @@ export interface TicketInput {
   problem: string;
   tests: string;
   runtimeHours: number | null;
-  shipmentDate: string;
+  purchaseDate: string;
   isNew: Answer;
   powerApplied: Answer;
   canApplyPower: Answer;
@@ -96,11 +96,11 @@ export function evaluateNpsr(input: TicketInput, now = new Date()): Evaluation {
   minDate.setUTCMonth(minDate.getUTCMonth() - 18);
   const lastDay = new Date(Date.UTC(minDate.getUTCFullYear(), minDate.getUTCMonth() + 1, 0)).getUTCDate();
   minDate.setUTCDate(Math.min(day, lastDay));
-  const shipped = parseDate(input.shipmentDate);
+  const manufactured = parseDate(input.manufacturingDate);
 
   if (input.runtimeHours !== null && input.runtimeHours >= 0 && input.runtimeHours < 24 &&
       input.isNew === 'yes' && input.powerApplied === 'yes' && input.hasAccess === 'yes' &&
-      shipped !== null && shipped >= minDate && shipped <= today) {
+      manufactured !== null && manufactured >= minDate && manufactured <= today) {
     return { status: 'NPSR Pre-Authorized', reasonCode: 'NPSR Pre-Authorized',
       notes: 'Replace by NPSR. NPSR Pre-Authorized',
       explanation: 'Todos os critérios de pré-autorização informados foram atendidos.' };

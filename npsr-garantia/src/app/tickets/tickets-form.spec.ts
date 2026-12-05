@@ -20,7 +20,7 @@ describe('formulário de ticket', () => {
     expect(component.error).toContain('Revise');
     http.expectNone('/api/tickets');
     component.form.patchValue({
-      catalogCode: 'CAT-1', serialNumber: 'SERIE-1', manufacturingDate: '01/01/2025', shipmentDate: '02/01/2025',
+      catalogCode: 'CAT-1', serialNumber: 'SERIE-1', manufacturingDate: '01/01/2025', purchaseDate: '02/01/2025',
       customerName: 'Cliente', companyName: 'Empresa Exemplo', phone: '11999999999', email: 'cliente@example.com',
       problem: 'Falha no equipamento', tests: 'Teste de energia',
     });
@@ -34,7 +34,7 @@ describe('formulário de ticket', () => {
     expect(req.request.body.serialNumber).toBe('SERIE-1');
     expect(req.request.body.companyName).toBe('Empresa Exemplo');
     expect(req.request.body.manufacturingDate).toBe('2025-01-01');
-    expect(req.request.body.shipmentDate).toBe('2025-01-02');
+    expect(req.request.body.purchaseDate).toBe('2025-01-02');
     expect(req.request.body.runtimeHours).toBe(0);
     req.flush({ id: '123' });
     http.verify();
@@ -43,31 +43,31 @@ describe('formulário de ticket', () => {
   it('valida datas no formato brasileiro, inclusive datas inexistentes e futuras', () => {
     const component = TestBed.createComponent(TicketFormComponent).componentInstance;
     const manufacturing = component.form.controls.manufacturingDate;
-    const shipment = component.form.controls.shipmentDate;
+    const purchase = component.form.controls.purchaseDate;
     for (const value of ['2025-01-01', '31/02/2024', '01/01/9999', '1/01/2025']) {
       manufacturing.setValue(value);
-      shipment.setValue(value);
+      purchase.setValue(value);
       expect(manufacturing.hasError('date')).toBe(true);
-      expect(shipment.hasError('date')).toBe(true);
+      expect(purchase.hasError('date')).toBe(true);
     }
     manufacturing.setValue('29/02/2024');
-    shipment.setValue('');
+    purchase.setValue('');
     expect(manufacturing.valid).toBe(true);
-    expect(shipment.valid).toBe(true);
+    expect(purchase.valid).toBe(true);
     manufacturing.setValue('');
     expect(manufacturing.hasError('required')).toBe(true);
   });
 
-  it('usa a data de envio convertida na avaliação preliminar', () => {
+  it('usa a data de fabricação na avaliação preliminar', () => {
     const component = TestBed.createComponent(TicketFormComponent).componentInstance;
     const now = new Date();
     const today = `${String(now.getUTCDate()).padStart(2, '0')}/${String(now.getUTCMonth() + 1).padStart(2, '0')}/${now.getUTCFullYear()}`;
     component.form.patchValue({
-      shipmentDate: today, runtimeHours: 1, isNew: 'yes', powerApplied: 'yes',
+      manufacturingDate: today, runtimeHours: 1, isNew: 'yes', powerApplied: 'yes',
       hasAccess: 'yes', scenario: 'none',
     });
     expect(component.evaluation.status).toBe('NPSR Pre-Authorized');
-    component.form.controls.shipmentDate.setValue('data inválida');
+    component.form.controls.manufacturingDate.setValue('data inválida');
     expect(component.evaluation.status).toBe('Avaliação manual');
   });
 
@@ -108,7 +108,7 @@ describe('formulário de ticket', () => {
     const now = new Date();
     const today = `${String(now.getUTCDate()).padStart(2, '0')}/${String(now.getUTCMonth() + 1).padStart(2, '0')}/${now.getUTCFullYear()}`;
     component.form.patchValue({
-      shipmentDate: today, runtimeHours: 1, isNew: 'yes', powerApplied: 'yes',
+      manufacturingDate: today, runtimeHours: 1, isNew: 'yes', powerApplied: 'yes',
       hasAccess: 'yes', scenario: 'none',
     });
     expect(component.evaluation.status).toBe('NPSR Pre-Authorized');

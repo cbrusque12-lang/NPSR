@@ -22,7 +22,7 @@ test('cria, persiste e consulta ticket com avaliação calculada pela API', asyn
   const input = {
     catalogCode: 'CAT-1', serialNumber: 'SER-1', manufacturingDate: '2025-01-01',
     customerName: 'Cliente', companyName: '  Empresa Exemplo  ', phone: '11999999999', email: 'cliente@example.com',
-    problem: 'Falha', tests: 'Teste', runtimeHours: 1, shipmentDate: '',
+    problem: 'Falha', tests: 'Teste', runtimeHours: 1, purchaseDate: '',
     isNew: 'yes', powerApplied: 'yes', canApplyPower: 'yes', hasAccess: 'yes', inService: 'yes',
     nonFunctional: 'yes', scenario: 'missing-parts',
     evaluation: { status: 'NPSR Pre-Authorized' },

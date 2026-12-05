@@ -55,7 +55,7 @@ export class TicketFormComponent {
       control => control.value !== null && control.value * this.runtimeUnit.value > 13149 ? { max: true } : null,
     ]),
     runtimeUnit: this.runtimeUnit,
-    shipmentDate: this.fb.nonNullable.control('', [validDate]),
+    purchaseDate: this.fb.nonNullable.control('', [validDate]),
     isNew: this.fb.nonNullable.control<Answer>('unknown'),
     powerApplied: this.fb.nonNullable.control<Answer>('unknown'),
     canApplyPower: this.fb.nonNullable.control<Answer>('unknown'),
@@ -80,7 +80,7 @@ export class TicketFormComponent {
       ...values,
       runtimeHours: values.runtimeHours === null ? null : values.runtimeHours * runtimeUnit,
       manufacturingDate: isoDate(values.manufacturingDate),
-      shipmentDate: isoDate(values.shipmentDate),
+      purchaseDate: isoDate(values.purchaseDate),
     };
   }
 
