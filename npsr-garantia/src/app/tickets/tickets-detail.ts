@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Ticket, scenarios } from '../core/npsr';
 import { TicketService } from '../core/ticket.service';
@@ -9,13 +9,14 @@ export class TicketDetailComponent implements OnInit {
   error = '';
   loading = true;
   readonly scenarios = scenarios;
-  constructor(private readonly route: ActivatedRoute, private readonly service: TicketService) {}
+  constructor(private readonly route: ActivatedRoute, private readonly service: TicketService,
+    private readonly changeDetector: ChangeDetectorRef) {}
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) { this.error = 'Ticket não encontrado.'; this.loading = false; return; }
     this.service.get(id).subscribe({
-      next: ticket => { this.ticket = ticket; this.loading = false; },
-      error: error => { this.loading = false; this.error = error.status === 404 ? 'Ticket não encontrado.' : 'Não foi possível carregar o ticket. Verifique a conexão com a API.'; },
+      next: ticket => { this.ticket = ticket; this.loading = false; this.changeDetector.markForCheck(); },
+      error: error => { this.loading = false; this.error = error.status === 404 ? 'Ticket não encontrado.' : 'Não foi possível carregar o ticket. Verifique a conexão com a API.'; this.changeDetector.markForCheck(); },
     });
   }
   answer(value: string): string { return value === 'yes' ? 'Sim' : value === 'no' ? 'Não' : 'Não informado'; }
