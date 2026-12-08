@@ -77,6 +77,17 @@ function parseDate(value: string): Date | null {
   return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : date;
 }
 
+export function warrantyExpirationDate(manufacturingDate: string): string {
+  const date = parseDate(manufacturingDate);
+  if (!date) return '';
+  const day = date.getUTCDate();
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + 18);
+  const lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  date.setUTCDate(Math.min(day, lastDay));
+  return date.toISOString().slice(0, 10);
+}
+
 export function evaluateNpsr(input: TicketInput, now = new Date()): Evaluation {
   const rejection = rejected[input.scenario];
   if (rejection) {

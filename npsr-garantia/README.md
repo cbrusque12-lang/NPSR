@@ -65,6 +65,8 @@ As rotas são `/tickets` para a listagem, `/tickets/novo` para o cadastro e `/ti
 
 Os arquivos `.ts` concentram a lógica, os `.html` definem a apresentação e os `.scss` definem os estilos.
 
+Em dados do produto, “Garantia expira em” é calculada automaticamente somando 18 meses à data de fabricação, inclusive nos tickets já cadastrados. Se o mês resultante não tiver o mesmo dia, utiliza-se seu último dia.
+
 ### Fluxo de cadastro e testes
 
 ```text

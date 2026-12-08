@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Ticket, scenarios } from '../core/npsr';
+import { Ticket, scenarios, warrantyExpirationDate } from '../core/npsr';
 import { TicketService } from '../core/ticket.service';
 
 @Component({ selector: 'app-ticket-detail', standalone: false, templateUrl: './tickets-detail.html' })
@@ -9,6 +9,7 @@ export class TicketDetailComponent implements OnInit {
   error = '';
   loading = true;
   readonly scenarios = scenarios;
+  readonly warrantyExpirationDate = warrantyExpirationDate;
   constructor(private readonly route: ActivatedRoute, private readonly service: TicketService,
     private readonly changeDetector: ChangeDetectorRef) {}
   ngOnInit(): void {

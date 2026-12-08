@@ -9,6 +9,7 @@
           <mat-form-field appearance="outline"><mat-label>Código de catálogo</mat-label><input matInput formControlName="catalogCode" required><mat-error>Informe o código de catálogo.</mat-error></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>Número de série</mat-label><input matInput formControlName="serialNumber" required><mat-error>Informe o número de série.</mat-error></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>Data de fabricação</mat-label><input matInput placeholder="dd/mm/aaaa" maxlength="10" formControlName="manufacturingDate" required><mat-error>Informe uma data válida no formato dd/mm/aaaa, não futura.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Garantia expira em</mat-label><input matInput [value]="warrantyExpiration" readonly><mat-hint>18 meses após a fabricação.</mat-hint></mat-form-field>
         </div>
       </section>
       <section class="panel form-section">

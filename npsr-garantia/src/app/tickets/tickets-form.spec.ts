@@ -58,6 +58,19 @@ describe('formulário de ticket', () => {
     expect(manufacturing.hasError('required')).toBe(true);
   });
 
+  it('atualiza o vencimento da garantia conforme a data de fabricação', () => {
+    const fixture = TestBed.createComponent(TicketFormComponent);
+    fixture.detectChanges();
+    const expiration: HTMLInputElement = fixture.nativeElement.querySelector('input[readonly]');
+    expect(expiration.value).toBe('');
+    fixture.componentInstance.form.controls.manufacturingDate.setValue('31/08/2023');
+    fixture.detectChanges();
+    expect(expiration.value).toBe('28/02/2025');
+    fixture.componentInstance.form.controls.manufacturingDate.setValue('31/02/2023');
+    fixture.detectChanges();
+    expect(expiration.value).toBe('');
+  });
+
   it('usa a data de fabricação na avaliação preliminar', () => {
     const component = TestBed.createComponent(TicketFormComponent).componentInstance;
     const now = new Date();

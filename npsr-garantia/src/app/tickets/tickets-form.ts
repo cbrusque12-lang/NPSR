@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Answer, evaluateNpsr, Scenario, scenarios } from '../core/npsr';
+import { Answer, evaluateNpsr, Scenario, scenarios, warrantyExpirationDate } from '../core/npsr';
 import { TicketService } from '../core/ticket.service';
 
 function nonBlank(control: AbstractControl): ValidationErrors | null {
@@ -85,6 +85,13 @@ export class TicketFormComponent {
   }
 
   get evaluation() { return evaluateNpsr(this.ticketInput); }
+
+  get warrantyExpiration(): string {
+    const manufacturingDate = this.form.controls.manufacturingDate;
+    return manufacturingDate.valid
+      ? warrantyExpirationDate(isoDate(manufacturingDate.value)).split('-').reverse().join('/')
+      : '';
+  }
 
   canDeactivate(): boolean {
     return this.saved || !this.form.dirty || confirm('Descartar as informações preenchidas nesta solicitação?');

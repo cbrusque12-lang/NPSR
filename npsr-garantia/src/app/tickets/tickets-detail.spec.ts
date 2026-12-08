@@ -33,6 +33,8 @@ describe('detalhes do ticket', () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('Ticket #ABC-123');
     expect(fixture.nativeElement.textContent).toContain('CAT-1');
+    expect(fixture.nativeElement.textContent).toContain('GARANTIA EXPIRA EM');
+    expect(fixture.nativeElement.textContent).toContain('01/07/2026');
     expect(fixture.nativeElement.textContent).not.toContain('Carregando ticket');
   });
 

@@ -1,4 +1,17 @@
-import { evaluateNpsr, TicketInput } from './npsr';
+import { evaluateNpsr, TicketInput, warrantyExpirationDate } from './npsr';
+
+describe('vencimento da garantia', () => {
+  it('soma 18 meses e ajusta ao último dia do mês quando necessário', () => {
+    expect(warrantyExpirationDate('2025-01-15')).toBe('2026-07-15');
+    expect(warrantyExpirationDate('2023-08-31')).toBe('2025-02-28');
+    expect(warrantyExpirationDate('2022-08-31')).toBe('2024-02-29');
+  });
+
+  it('não calcula o vencimento para datas inválidas', () => {
+    expect(warrantyExpirationDate('')).toBe('');
+    expect(warrantyExpirationDate('2025-02-30')).toBe('');
+  });
+});
 
 describe('avaliação NPSR', () => {
   const now = new Date('2026-12-02T12:00:00Z');
